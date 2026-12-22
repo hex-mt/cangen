@@ -1,0 +1,124 @@
+/* The page frame. Three arrangements:
+     wide    (1100px and up)  filters | list | pattern
+     medium  (760px and up)   list | pattern, filters in a sheet
+     narrow                   list or pattern, filters in a sheet
+   The elaboration stage covers all of them.                                */
+
+html, body { height: 100%; }
+
+body {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px max(var(--gutter), env(safe-area-inset-right)) 10px max(var(--gutter), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+}
+.app-header h1 { margin-right: auto; padding-left: 4px; white-space: nowrap; }
+@media (max-width: 360px) {
+  .app-header h1 { white-space: normal; }
+}
+@media (max-width: 420px) {
+  .app-header h1 { font-size: 16px; padding-left: 0; }
+  .app-header .button:not(.icon-button) { padding: 0 10px; }
+}
+.logo { border-radius: var(--radius); }
+
+/* Later stages take over the whole app area. */
+.stage-pane { position: absolute; inset: 0; z-index: 3; overflow-y: auto; background: var(--surface); }
+.stage-pane:not(.is-open) { display: none; }
+
+.app {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+
+.pane { min-width: 0; min-height: 0; }
+.list-pane, .filters { display: flex; flex-direction: column; }
+.pane-body { flex: 1; min-height: 0; overflow-y: auto; }
+.pattern-pane { overflow-y: auto; }
+
+.pane-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 10px var(--gutter);
+}
+.pane-header h2 { margin-right: auto; white-space: nowrap; }
+
+/* Narrow: both panes share one cell. Hiding with visibility, not display,
+   keeps the list's scroll position for when you come back to it. */
+.list-pane, .pattern-pane { grid-area: 1 / 1; }
+[data-view="list"] .pattern-pane,
+[data-view="pattern"] .list-pane { visibility: hidden; }
+
+/* The filter sheet */
+.filters {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  max-height: 88dvh;
+  background: var(--surface);
+  border-radius: 14px 14px 0 0;
+  visibility: hidden;
+  transform: translateY(100%);
+  transition: transform 0.25s ease, visibility 0s 0.25s;
+}
+.filters-open .filters { visibility: visible; transform: none; transition-delay: 0s; }
+.sheet-footer {
+  display: grid;
+  padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.filters-backdrop {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background: rgb(10 15 18 / 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+}
+.filters-open .filters-backdrop { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+@media (min-width: 760px) {
+  :root { --gutter: 20px; }
+  .app { grid-template-columns: 330px minmax(0, 1fr); }
+  .app .list-pane, .app .pattern-pane { grid-area: auto; visibility: visible; }
+  .list-pane { background: var(--surface-sunk); border-right: 1px solid var(--line); }
+  .back-button { display: none !important; }
+
+  .filters {
+    inset: 0 auto 0 0;
+    width: 380px;
+    max-height: none;
+    border-radius: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@media (min-width: 1100px) {
+  .app { grid-template-columns: 340px 280px minmax(0, 1fr); }
+  .filters {
+    position: static;
+    width: auto;
+    visibility: visible;
+    transform: none;
+    transition: none;
+    border-right: 1px solid var(--line);
+  }
+  .filters-backdrop, .sheet-only { display: none !important; }
+}
+
+@media (min-width: 1500px) {
+  .app { grid-template-columns: 360px 460px minmax(0, 1fr); }
+}

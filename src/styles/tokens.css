@@ -1,0 +1,61 @@
+/* Colour, type and base elements.
+   Red and blue are reserved for the two voices. Everything else is slate. */
+
+:root {
+  color-scheme: light dark;
+
+  --surface: light-dark(#ffffff, #1b2126);
+  --surface-sunk: light-dark(#eef1f3, #14191d);
+  --surface-hover: light-dark(#e3e8eb, #2a3239);
+  --line: light-dark(#d3dade, #343e46);
+  --ink: light-dark(#1f282e, #e8edf0);
+  --ink-soft: light-dark(#56636b, #a3b0b8);
+  --on-ink: light-dark(#ffffff, #14191d);
+
+  --voice2: light-dark(#3c5ec4, #8fa9ff);
+  --voice1: light-dark(#bb2f3d, #ff7f8b);
+
+  --voice-blend: multiply;
+
+  --radius: 6px;
+  --gutter: 16px;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; --voice-blend: screen; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --voice-blend: screen; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 15px/1.5 "Figtree Variable", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+h1, h2, h3 { line-height: 1.25; font-weight: 650; }
+h1 { font-size: 18px; }
+h2 { font-size: 17px; }
+h3 { font-size: 15px; }
+
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

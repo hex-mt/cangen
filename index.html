@@ -1,211 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <!-- Basic Metadata -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2x2 Canonic Sequence Tool</title>
-    <meta name="description"
-        content="This is a tool to explore 2x2 note-against-note canonic sequences, and filter them by various characteristics.">
-    <meta name="author" content="Hex">
-    <!-- Favicons and Touch Icons -->
-    <link rel="icon" href="images/favicon.ico">
-    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-    <!-- Stylesheets and Scripts -->
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open Sans:400,700">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Domine">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2×2 Canonic Sequences</title>
+  <meta name="description" content="Explore every two-voice canonic sequence with a two-note model, and filter them by their contrapuntal properties.">
+  <meta name="author" content="Hex">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/images/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <script type="module" src="/src/main.ts"></script>
 </head>
+<body data-view="list">
+  <header id="header" class="app-header">
+    <img class="logo" src="/images/navbar-logo.svg" alt="" width="36" height="36">
+    <h1>2×2 Canonic Sequences</h1>
+    <button type="button" class="button" id="open-guide">Guide</button>
+    <button type="button" class="button icon-button" id="toggle-theme" aria-label="Switch between light and dark" title="Switch between light and dark">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+  </header>
 
-<body>
-    <header>
-        <a href="https://hexmusictheory.com/" target="_blank">
-            <img src="images/Logo.png" alt="Hex Music Theory logo" height="100" id="logo" /></a>
-        <span id="page-title">2x2 Canonic Sequences</span>
+  <main class="app">
+    <aside id="filters" class="pane filters" aria-labelledby="filters-title">
+      <header class="pane-header">
+        <h2 id="filters-title">Filters</h2>
+        <button type="button" class="text-button" data-clear-all hidden>Clear all</button>
+        <button type="button" class="button icon-button sheet-only" id="close-filters" aria-label="Close filters">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div id="filter-options" class="pane-body"></div>
+      <footer class="sheet-footer sheet-only">
+        <button type="button" class="button button-primary" id="show-patterns"></button>
+      </footer>
+    </aside>
+
+    <section id="list-pane" class="pane list-pane" aria-labelledby="pattern-count">
+      <header class="pane-header">
+        <h2 id="pattern-count" aria-live="polite"></h2>
+        <button type="button" class="button" id="random" title="Open a random pattern from this list">Random</button>
+        <button type="button" class="button button-primary sheet-only" id="open-filters">Filters</button>
+      </header>
+      <div id="list-body" class="pane-body"></div>
+    </section>
+
+    <section id="pattern-pane" class="pane pattern-pane" aria-label="Pattern"></section>
+    <section id="elaboration-pane" class="pane stage-pane" aria-label="Elaboration"></section>
+  </main>
+  <div id="filters-backdrop" class="filters-backdrop"></div>
+
+  <dialog id="guide" class="guide" aria-labelledby="guide-title">
+    <header class="pane-header">
+      <h2 id="guide-title">Guide</h2>
+      <form method="dialog"><button class="button icon-button" aria-label="Close guide">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button></form>
     </header>
-    <main>
-        <div id="filter-list">
-            <div id="filter-select">
-                <p class="filter-button" id="jv-toggle" onclick="showJv()"><em>Jv</em></p>
-                <p class="filter-button" id="model-toggle" onclick="showModel()">Head</p>
-                <p class="filter-button" id="entry-toggle" onclick="showEntry()">Entry</p>
-                <p class="filter-button" id="vp-toggle" onclick="showVP()">VP</p>
-                <p class="filter-button" id="seq-toggle" onclick="showSeq()">Seq.</p>
-                <p class="narrow-button-dark" id="filter-reset" onclick="filterReset()">AC</p>
-            </div>
-            <div id="jv-filter">
-                <span class="filter-label"><em>Jv</em></span>
-                <div id="jv-buttons">
-                    <p class="rec-button-dark" id="jv-none" onclick="jvNone()">None</p>
-                    <p class="square-button-dark" id="jv-first-type" onclick="jvFirstType()"><span class="super-adjust"><sup>1</sup><em>Jv</em></span></p>
-                    <p class="square-button" id="jv-0" onclick="jvToggle(0)">0</p>
-                    <p class="square-button" id="jv-1" onclick="jvToggle(1)">-1</p>
-                    <p class="square-button" id="jv-2" onclick="jvToggle(2)">-2</p>
-                    <p class="square-button" id="jv-3" onclick="jvToggle(3)">-3</p>
-                    <p class="square-button" id="jv-4" onclick="jvToggle(4)">-4</p>
-                    <p class="square-button" id="jv-5" onclick="jvToggle(5)">-5</p>
-                    <p class="square-button" id="jv-6" onclick="jvToggle(6)">-6</p>
-                    <p class="rec-button-dark" id="jv-all" onclick="jvAll()">All</p>
-                    <p class="square-button-dark" id="jv-second-type" onclick="jvSecondType(0)"><span class="super-adjust"><sup>2</sup><em>Jv</em></span></p>
-                    <p class="square-button" id="jv-7" onclick="jvToggle(7)">-7</p>
-                    <p class="square-button" id="jv-8" onclick="jvToggle(8)">-8</p>
-                    <p class="square-button" id="jv-9" onclick="jvToggle(9)">-9</p>
-                    <p class="square-button" id="jv-10" onclick="jvToggle(10)">-10</p>
-                    <p class="square-button" id="jv-11" onclick="jvToggle(11)">-11</p>
-                    <p class="square-button" id="jv-12" onclick="jvToggle(12)">-12</p>
-                    <p class="square-button" id="jv-13" onclick="jvToggle(13)">-13</p>
-                </div>
-            </div>
-            <div id="entry-filter">
-                <span class="filter-label">Entry</span>
-                <div id="entry-buttons">
-                    <p class="rec-button-dark" id="entry-none" onclick="entryNone()">None</p>
-                    <p class="square-button tall-entry" id="entry-0" onclick="entryToggle(0)">→0</p>
-                    <p class="square-button" id="entry-1" onclick="entryToggle(1)">↗1</p>
-                    <p class="square-button" id="entry-2" onclick="entryToggle(2)">↗2</p>
-                    <p class="square-button" id="entry-3" onclick="entryToggle(3)">↗3</p>
-                    <p class="square-button" id="entry-4" onclick="entryToggle(4)">↗4</p>
-                    <p class="square-button" id="entry-5" onclick="entryToggle(5)">↗5</p>
-                    <p class="square-button" id="entry-6" onclick="entryToggle(6)">↗6</p>
-                    <p class="square-button" id="entry-7" onclick="entryToggle(7)">↗7</p>
-                    <p class="square-button" id="entry-8" onclick="entryToggle(8)">↗8</p>
-                    <p class="square-button" id="entry-9" onclick="entryToggle(9)">↗9</p>
-                    <p class="square-button wide-entry" id="entry-10" onclick="entryToggle(10)">↗10</p>
-                    <p class="square-button wide-entry" id="entry-11" onclick="entryToggle(11)">↗11</p>
-                    <p class="square-button wide-entry" id="entry-12" onclick="entryToggle(12)">↗12</p>
-                    <p class="rec-button-dark" id="entry-all" onclick="entryAll()">All</p>
-                    <p class="square-button" id="entry-m1" onclick="entryToggle(-1)">↘1</p>
-                    <p class="square-button" id="entry-m2" onclick="entryToggle(-2)">↘2</p>
-                    <p class="square-button" id="entry-m3" onclick="entryToggle(-3)">↘3</p>
-                    <p class="square-button" id="entry-m4" onclick="entryToggle(-4)">↘4</p>
-                    <p class="square-button" id="entry-m5" onclick="entryToggle(-5)">↘5</p>
-                    <p class="square-button" id="entry-m6" onclick="entryToggle(-6)">↘6</p>
-                    <p class="square-button" id="entry-m7" onclick="entryToggle(-7)">↘7</p>
-                    <p class="square-button" id="entry-m8" onclick="entryToggle(-8)">↘8</p>
-                    <p class="square-button" id="entry-m9" onclick="entryToggle(-9)">↘9</p>
-                    <p class="square-button wide-entry" id="entry-m10" onclick="entryToggle(-10)">↘10</p>
-                    <p class="square-button wide-entry" id="entry-m11" onclick="entryToggle(-11)">↘11</p>
-                    <p class="square-button wide-entry" id="entry-m12" onclick="entryToggle(-12)">↘12</p>
-                </div>
-            </div>
-            <div id="model-filter">
-                <span class="filter-label">Head</span>
-                <div id="model-buttons">
-                    <p class="rec-button-dark" id="model-none" onclick="modelNone()">None</p>
-                    <p class="rec-button" id="model-inc" onclick="modelInc()">Inc.</p>
-                    <p class="square-button tall-model" id="model-0" onclick="modelToggle(0)">S</p>
-                    <p class="square-button" id="model-1" onclick="modelToggle(1)">U1</p>
-                    <p class="square-button" id="model-2" onclick="modelToggle(2)">U2</p>
-                    <p class="square-button" id="model-3" onclick="modelToggle(3)">U3</p>
-                    <p class="square-button" id="model-4" onclick="modelToggle(4)">U4</p>
-                    <p class="square-button" id="model-5" onclick="modelToggle(5)">U5</p>
-                    <p class="square-button" id="model-7" onclick="modelToggle(7)">U7</p>
-                    <p class="rec-button-dark" id="model-all" onclick="modelAll()">All</p>
-                    <p class="rec-button" id="model-ex" onclick="modelEx()">Excl.</p>
-                    <p class="square-button" id="model-m1" onclick="modelToggle(-1)">D1</p>
-                    <p class="square-button" id="model-m2" onclick="modelToggle(-2)">D2</p>
-                    <p class="square-button" id="model-m3" onclick="modelToggle(-3)">D3</p>
-                    <p class="square-button" id="model-m4" onclick="modelToggle(-4)">D4</p>
-                    <p class="square-button" id="model-m5" onclick="modelToggle(-5)">D5</p>
-                    <p class="square-button" id="model-m7" onclick="modelToggle(-7)">D7</p>
-                </div>
-            </div>
-            <div id="vp-filter">
-                <span class="filter-label">Voice Pairs:</span>
-                <div id="vp-buttons">
-                    <p class="vp-button" id="vp-agnostic" onclick="vpAgnostic()">Agnostic</p>
-                    <p class="vp-button" id="vp-all" onclick="vpAll()">All</p>
-                    <p class="vp-button" id="vp-not-outer" onclick="vpNotOuter()">Not OVP</p>
-                    <p class="vp-button" id="vp-upper" onclick="vpUpper()">UVP Only</p>
-                </div>
-            </div>
-            <div id="seq-filter">
-                <span class="filter-label">Sequences:</span>
-                <div id="seq-buttons">
-                    <div id="input-boxes">
-                        <input type="number" id="first-seq-box" name="first-seq-box">
-                        <input type="number" id="second-seq-box" name="second-seq-box">
-                        <p class="add-button" id="seq-add" onclick="addSeq()">Add</p>
-                    </div>
-                    <div id="seq-list"></div>
-                    <div id="extra-boxes">
-                        <p class="square-button-dark" id="add-stars" onclick="addStars()">★</p>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="square-button-dark" id="no-seqs" onclick="clearSeqs()" width="24"
-                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <polyline points="3 6 5 6 21 6"></polyline>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            <line x1="10" y1="11" x2="10" y2="17"></line>
-                            <line x1="14" y1="11" x2="14" y2="17"></line>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div id="content">
-            <div id="left-col">
-                <div id="misc-menu">
-                    <p class="misc-button" id="rand-button" onclick="patRandom()">Rand.</p>
-                    <p class="misc-button" id="help-button" onclick="getHelp()">Help</p>
-                </div>
-                <div id="pat-num"><span id="counter"></span>Patterns</div>
-                <div id="pattern-list"></div>
-            </div>
-            <div id="info">
-                <div id="pattern-data">
-                    <h2 id="pattern-name">Pattern Name</h2>
-                    <span class="param param1">
-                        <p class="param-name">
-                            <span class="vspace"></span>Elaborates at:
-                            <span id="jv"></span>
-                        </p>
-                    </span>
-                    <span class="param param2">
-                        <p class="param-name">
-                            <span class="vspace"></span>Entry Intervals:
-                            <span id="entry"></span>
-                        </p>
-                    </span>
-                    <span class="param param3">
-                        <p class="param-name">
-                            <span class="vspace"></span>Alias:
-                            <span id="alias"></span>
-                        </p>
-                    </span>
-                    <span class="param param4">
-                        <p class="param-name">
-                            <span class="vspace"></span>Retrograde:
-                            <span id="retro"></span>
-                        </p>
-                    </span>
-                    <span class="param param5">
-                        <p class="param-name">
-                            <span class="vspace"></span>Note Swap:
-                            <span id="nswap"></span>
-                        </p>
-                    </span>
-                    <span class="param param6">
-                        <p class="param-name">
-                            <span class="vspace"></span>Octave Swap:
-                            <span id="oswap"></span>
-                        </p>
-                    </span>
-                    <span class="param param7">
-                        <p class="param-name">
-                            <span class="vspace"></span>Root Sequence:
-                            <span id="seqs"></span>
-                        </p>
-                    </span>
-                    <span class="param warning" id="warning-container"></span>
-                </div>
-                <canvas id="myCanvas"></canvas>
-                <div id="play-container"></div>
-            </div>
-        </div>
-    </main>
-    <script src="2x2.js"></script>
-</body>
+    <div class="guide-body">
+      <p>This is every viable canonic sequence for two voices whose melodic model has two notes, set note against note. There are 256 of them.</p>
 
+      <h3>Counting intervals</h3>
+      <p>Intervals are counted in diatonic steps from zero, as in Taneyev: a unison is 0, a third is 2, a fifth is 4 and an octave is 7. This makes them easy to add together. The patterns themselves have no key. Choosing one beside the Play button decides which notes the score uses, and so whether each interval is major, minor, perfect, augmented or diminished.</p>
+
+      <h3>Models and patterns</h3>
+      <p>A melodic model is a pair of melodic intervals. A pattern is a model together with a particular pair of vertical intervals or, equally, of entry intervals, since either pair determines the other. Many patterns can therefore share one model: <span class="code">U3D4</span> has five.</p>
+
+      <h3>Reading a pattern’s name</h3>
+      <p><span class="code">U3D4<span class="code-verticals">:5,-2</span></span> has two parts.</p>
+      <ul>
+        <li><b>The melodic model</b>, <span class="code">U3D4</span>, gives the two melodic intervals that each voice sequences: up 3 steps, then down 4. S means the note stays the same.</li>
+        <li><b>The verticals</b>, <span class="code">5,-2</span>, are the intervals between the voices, measured from Voice II up to Voice I: first a sixth, then a third with Voice I below Voice II.</li>
+      </ul>
+
+      <h3>Which voice leads?</h3>
+      <p>Neither, yet. The sequences are cyclical, and each one is shown as a slice from somewhere in the middle, with both voices already moving. Either voice could have begun a note before the other. You decide when you use the pattern, by removing the first note of the voice that enters second.</p>
+
+      <h3>Aliases</h3>
+      <p>Because the sequences are cyclical, models that are cyclic permutations of each other, such as <span class="code">U3D4</span> and <span class="code">D4U3</span>, produce the same patterns. Slicing <span class="code">U3D4<span class="code-verticals">:5,-2</span></span> one note later gives <span class="code">D4U3<span class="code-verticals">:-2,5</span></span>, so the second is listed as an alias of the first rather than as a pattern of its own. The version listed is always the one whose first melodic interval is the higher of the two, counting downward motion as negative.</p>
+
+      <h3>The filters</h3>
+      <dl>
+        <dt>Melodic model</dt>
+        <dd>The melodic intervals of the model. “Contains any” needs one of your choices to appear. “Uses only” needs both intervals to be among them.</dd>
+        <dt>Voice pair</dt>
+        <dd>Where the pattern can sit in a larger texture. One containing a fourth works between upper voices, but not with the bass.</dd>
+        <dt>Vertical shift (Jv)</dt>
+        <dd>The index of vertical shift the pattern elaborates at. Its two verticals trade places at this index, and its fixed consonances are the ones that can support an elaboration. The index is first type (<sup>1</sup><em>Jv</em>) if it is itself a unison, fourth, fifth or compound of one, and second type (<sup>2</sup><em>Jv</em>) otherwise.</dd>
+        <dt>Entry intervals</dt>
+        <dd>The distance from the first note of the voice that begins to the first note of the other, and from there to the start of the first voice’s repeat. They are listed as if Voice II begins. If Voice I begins, take them in the other order.</dd>
+        <dt>Root sequence</dt>
+        <dd>The root motions a pattern can support. Two voices leave the harmony open: a third or sixth belongs to two triads, a fourth or fifth to one. A pattern supports a root sequence if its verticals can be mapped onto it.</dd>
+      </dl>
+      <p>Choices within one filter widen the list, and different filters narrow it. The number beside each option is how many patterns it matches given your other filters.</p>
+
+      <h3>Related patterns</h3>
+      <dl>
+        <dt>Alias</dt><dd>The same pattern under the other cyclic permutation of its model.</dd>
+        <dt>Retrograde</dt><dd>The sequence read backwards.</dd>
+        <dt>Note swap</dt><dd>The two voices trade every other note. The new melodic model is the old pair of entry intervals.</dd>
+        <dt>Octave swap</dt><dd>Alternate notes in each voice move by an octave.</dd>
+      </dl>
+
+      <h3>Elaborating a pattern</h3>
+      <p>Every vertical in these patterns is a consonance, so whatever one voice does between two of them while the other holds still is oblique motion between consonances. That is why an interval can be elaborated without examining each case. The elaboration goes into both voices, which keeps the canon.</p>
+      <dl>
+        <dt>Passing motion</dt>
+        <dd>Fills an interval of a third or more with steps. It is always correct, with one exception: if the other voice moves by step in the same direction into a perfect consonance, the last passing note makes parallel fifths or octaves. Then it is only offered with a support that avoids them, if there is one.</dd>
+        <dt>Suspension</dt>
+        <dd>Delays a descending step. The voices take turns, so one delay gives two suspensions, one in each voice. Those that resolve into imperfect consonances stand by themselves. Those that resolve into perfect intervals, such as 7–8 or 4–5, need a third voice to be valid. The part held over and its resolution are always in the ratio 1:1, 2:1, 1:2 or 3:1.</dd>
+      </dl>
+      <p>Rhythms are written as note values, so 2 4 4 is a half note and two quarters. A tilde is a tie. Suspensions are named in the conventional way, counting a unison as 1.</p>
+
+      <h3>Supports and deeper levels</h3>
+      <p>Instead of holding still, the other voice can support a passing note by moving to a new consonance. Because the voices take turns, the same support is heard as one interval in one voice and as another in the other. It has to be a consonance both times, which makes it a fixed consonance at the index the pattern elaborates at.</p>
+      <p>A supported passing note becomes part of the structure, and gives a longer model. Filling and supporting the D2 of <span class="code">U1D2<span class="code-verticals">:5,2</span></span>, for example, can give the four intervals U2, D1, D1 and D1. All the verticals are consonances again, so this second level can be elaborated in turn, and so on down.</p>
+      <p>Intervals half a cycle apart are heard together, one in each voice, so only one of each pair can be elaborated. A pattern has a single pair. Deeper models have more, shown one above the other, and can take several elaborations at once. Where a suspension leads into passing motion, it has to resolve first.</p>
+
+      <h3>Reducing a suspension</h3>
+      <p>Only part of a suspension is essential: the suspended voice’s three notes (preparation, suspension and resolution) and the verticals at the preparation and the resolution. Everything else can be removed and chosen again. The preparation and resolution can also be trimmed, down to the length of the suspended note, or half that if it is longer than an 8th.</p>
+      <p>This leaves two kinds of space, shown as rests until you fill them in. The <b>strike</b> is what the other voice does as the suspension begins, and can be any interval. A <b>gap</b> is what trimming opens up in both voices, and takes a fixed consonance. A reduction belongs to one suspension, so it appears twice, once in each voice. When everything is filled in you can go deeper, with the suspension fixed in place.</p>
+
+      <h3>Repeated and suspended notes</h3>
+      <p>Two options appear under the score when they apply. “Hold repeated notes” joins notes that repeat a pitch into one longer note. “Restrike suspensions” sounds a suspended note again where it becomes a suspension, instead of holding it over. Both change what you see and hear, but not the pattern.</p>
+
+      <h3>Copying to Discord</h3>
+      <p>“Copy LilyPond” puts the score on your clipboard as an <code>!lp simple</code> command, in the key, metre and articulation you see.</p>
+
+      <h3>Keyboard</h3>
+      <p><kbd>←</kbd> and <kbd>→</kbd> move through the listed patterns. <kbd>P</kbd> plays or stops.</p>
+    </div>
+  </dialog>
+  <noscript>This app needs JavaScript.</noscript>
+</body>
 </html>

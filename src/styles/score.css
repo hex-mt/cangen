@@ -1,0 +1,69 @@
+/* The engraved score --------------------------------------------------------
+   The markup comes from Verovio: g.note, g.staff, g.harm and so on. */
+
+.score-view {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 230px; /* the tallest single system, so controls stay put */
+  margin-top: 12px;
+}
+.engraving > svg { display: block; width: 100%; height: auto; }
+.engraving .definition-scale { color: var(--ink-soft); fill: currentColor; font-family: inherit; }
+
+/* Blended, so that both colours show where the voices share a notehead */
+.engraving .note { mix-blend-mode: var(--voice-blend); transition: opacity 0.15s; }
+.engraving :is(.beam, .tie, .rest).voice2,
+.engraving .note.voice2 { color: var(--voice2); fill: var(--voice2); }
+.engraving :is(.beam, .tie, .rest).voice1,
+.engraving .note.voice1 { color: var(--voice1); fill: var(--voice1); }
+.engraving .harm { color: var(--ink); fill: var(--ink); }
+
+/* Bar numbers have no use in so short an extract */
+.engraving .mNum { display: none; }
+
+/* Hidden rather than removed, so switching annotations doesn't shift notes */
+.score-view:not([data-annotation="verticals"]) .harm { visibility: hidden; }
+
+.score-view.is-playing :is(.note, .beam > polygon, .tie, .rest) { opacity: 0.35; }
+.score-view.is-playing .note.is-sounding { opacity: 1; }
+
+@media (max-width: 759px) {
+  .score-view { min-height: 190px; }
+}
+
+.score-message { grid-area: 1 / 1; justify-self: center; color: var(--ink-soft); }
+
+/* Labels drawn over the engraving */
+.score-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.score-marks > :not(.mark-highlight) { animation: appear 0.3s 0.15s backwards; }
+@keyframes appear { from { opacity: 0; } }
+
+.mark-highlight { opacity: 0.16; }
+.mark-highlight.voice1 { fill: var(--voice1); }
+.mark-highlight.voice2 { fill: var(--voice2); }
+.score-view.is-playing .mark-highlight { visibility: hidden; }
+
+.mark-line { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.mark-line.voice2 { stroke: var(--voice2); }
+.mark-line.voice1 { stroke: var(--voice1); }
+.mark-text {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.mark-text.voice2 { fill: var(--voice2); }
+.mark-text.voice1 { fill: var(--voice1); }
+
+/* Small outlines in the list ------------------------------------------------ */
+
+.contour { flex: none; width: 76px; height: 40px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.contour polyline { stroke-width: 1; opacity: 0.6; }
+.contour path { stroke-width: 3.6; }
+.contour-voice2 { stroke: var(--voice2); }
+.contour-voice1 { stroke: var(--voice1); }
